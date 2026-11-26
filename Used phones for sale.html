@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Used phones for sale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2ef; --surface:#ffffff; --ink:#12231d; --muted:#53655e; --line:#cfd9d4;
+  --accent:#f2b705; --accent-ink:#241a00; --good:#1f7a4d; --hot:#b4410c;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a16; --surface:#17261f; --ink:#e8f1ec; --muted:#9db3a9; --line:#2b4036;
+    --good:#5fd39a; --hot:#f08a5d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a16; --surface:#17261f; --ink:#e8f1ec; --muted:#9db3a9; --line:#2b4036;
+  --good:#5fd39a; --hot:#f08a5d; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;font-size:17px}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+.head{padding:30px 0 16px}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.02;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 16px;max-width:52ch}
+.btn{display:inline-block;text-decoration:none;font:inherit;font-weight:600;padding:10px 16px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tools{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+input[type=search]{width:100%;font:inherit;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:10px}
+.chip{font:inherit;font-size:15px;white-space:nowrap;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--muted);font-size:15px;margin:12px 0 4px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.nm{font-weight:600}
+.sp{color:var(--muted);font-size:15px}
+.tg{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:99px;margin-left:6px;border:1px solid var(--good);color:var(--good);vertical-align:middle}
+.tg.hot{border-color:var(--hot);color:var(--hot)}
+.pr{font-weight:800;font-size:19px;text-align:right}
+.row .btn{padding:6px 12px;font-size:15px;text-align:center}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.empty{padding:24px 0;color:var(--muted)}
+section{padding:26px 0;border-top:1px solid var(--line);margin-top:20px}
+h2{font-size:26px;margin:0 0 14px}
+.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pay div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pay small{color:var(--muted);display:block}
+.pay b{font-size:19px}
+.note{background:var(--surface);border-left:5px solid var(--accent);padding:12px 16px;border-radius:8px;margin-top:14px}
+footer{padding:20px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="head">
+    <h1 id="shop"></h1>
+    <p class="sub" id="intro"></p>
+    <a class="btn main" id="wa" href="#">Message on WhatsApp</a>
+    <a class="btn" id="call" href="#">Call</a>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search a phone, e.g. S22 or Pixel 7" aria-label="Search phones">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+
+  <section>
+    <h2>How to pay</h2>
+    <div class="pay" id="pay"></div>
+    <div class="note" id="payNote"></div>
+  </section>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+/* ===== EDIT THIS BLOCK ===== */
+var SHOP = {
+  name: "Arafat's Used Phones",
+  intro: "Samsung, Google Pixel and Aquos phones at good prices. Price is negotiable. Check any phone yourself before you pay.",
+  whatsapp: "255627437404",        // YOUR number: country code, no + or spaces
+  phoneCall: "+255627437404",
+  location: "Dar es Salaam",
+  payNote: "Pay only after you have seen and tested the phone. Never send money in advance.",
+  payments: [
+    ["Tigo Pesa", "0703 535 404", "Name: Arafati"],
+    ["Cash", "At the meeting", "In person only"]
+  ],
+  MARKUP: 100   // in thousands of TZS added to every price below. Change it once to change all prices.
+};
+/* Prices below are your cost price in thousands (910 = TZS 910,000).
+   Flags: box = comes with box, afb = Africa warranty, hot = hot deal, soon = coming soon */
+var DATA = {
+ "Samsung A": [
+  ["A57","8/128GB",910],["A57","8/256GB",1020],["A26","128GB",745,"afb box"],
+  ["A53","6/128GB",350,"box"],["A54","6/128GB",490,"box"],["A32 5G","6/64GB",210],
+  ["A14","4/64GB, A++ Japan",225],["A32","8/128GB",240,"hot"],["A32 (2 SIM)","8/128GB",270,"box"],
+  ["A51 (1 SIM)","6/128GB",225],["A52","6/128GB",320,"box"],["A52 (2 SIM)","6/128GB",285],
+  ["A53","6/128GB",325],["A82","8/128GB",320],["A23","6/64GB",185],
+  ["A23 Korea","6/128GB",270],["A54 Korea","6/128GB",400]
+ ],
+ "Samsung S": [
+  ["S9","4/64GB",245],["S10e","6/128GB",315,"hot"],["S10 Full","8/128GB",350],["S10 Small","8/128GB",220],
+  ["S10+ Full","8/128GB",420],["S10+ Small","8/128GB",240],["S20 FE 5G","8/128GB",300],["S20 5G","8/128GB",355],
+  ["S20+ (2 SIM)","8/256GB",350],["S20 Ultra","12/128GB",440],["S21 FE SD","6/128GB",320],
+  ["S21 FE Full Display","6/128GB",365],["S21 5G","8/128GB",405],["S21 5G","8/256GB",430],
+  ["S21+ 5G","8/128GB",450,"box"],["S21 Ultra","12/128GB",555],["S21 Ultra","12/128GB",610,"box"],
+  ["S22 5G","8/128GB",465],["S22 5G (2 SIM)","8/256GB",520],["S22 Ultra Small","8/128GB",610],
+  ["S22 Ultra Small","",650,"box"],["S22 Ultra F.D","8/128GB",820,"box"],["S22 Ultra F.D","8/256GB",920,"box"],
+  ["S23 5G","8/256GB",675],["S23 Ultra SD","8/256GB",860,"box"],["S23 Ultra","12/256GB",1070,"box"]
+ ],
+ "Samsung Note": [
+  ["Note 20 Ultra Small","12/128GB",440],["Note 20 Ultra","12/128GB",490,"box"],
+  ["Note 10+","12/256GB",350],["Note 10+ Full","12/256GB",440,"box"]
+ ],
+ "Google Pixel": [
+  ["Pixel 6A","128GB",365],["Pixel 6","128GB",380],["Pixel 6 Pro","12/128GB",535],["Pixel 7A","8/128GB",420],
+  ["Pixel 7","8/128GB",440,"hot"],["Pixel 7","8/256GB",460],["Pixel 7 Pro","12/128GB",580],
+  ["Pixel 7 Pro","12/256GB",660],["Pixel 8A","8/128GB",490],["Pixel 8","8/128GB",530,"hot"],
+  ["Pixel 8 Pro","12/128GB",750],
+  ["Pixel 6a","128GB",435,"box"],["Pixel 6","128GB",465,"box"],["Pixel 7a","128GB",500,"box"],["Pixel 7","128GB",490,"box"]
+ ],
+ "Aquos": [
+  ["Sense 3 Basic","32GB",120,"soon"],["Sense 3","64GB",150],["Sense 5G","64GB",190],["Sense 6","64GB",200],
+  ["Sense 7+","128GB",250],["Wish 3","64GB",170],["R6","128GB",320],["R7","256GB",320]
+ ]
+};
+/* ===== END OF EDIT BLOCK ===== */
+
+(function(){
+  function $(id){return document.getElementById(id)}
+  function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x)e.textContent=x; return e}
+  var LABEL={box:"Boxed",afb:"Africa warranty",hot:"Hot deal",soon:"Coming soon"};
+  document.title = SHOP.name;
+  $("shop").textContent = SHOP.name; $("intro").textContent = SHOP.intro;
+  $("wa").href = "https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("Hi, I saw your phones online. Which ones are available?");
+  $("call").href = "tel:"+SHOP.phoneCall;
+  $("payNote").textContent = SHOP.payNote;
+  $("foot").textContent = "Meeting point: "+SHOP.location+". Daylight, public places only.";
+  SHOP.payments.forEach(function(m){
+    var d=el("div"); d.appendChild(el("small","",m[0])); d.appendChild(el("b","",m[1])); d.appendChild(el("small","",m[2])); $("pay").appendChild(d);
+  });
+
+  var items=[];
+  Object.keys(DATA).forEach(function(cat){
+    DATA[cat].forEach(function(r){
+      items.push({cat:cat,name:r[0],spec:r[1],price:(r[2]+SHOP.MARKUP)*1000,flags:(r[3]||"").split(" ").filter(Boolean)});
+    });
+  });
+  var cats=["All"].concat(Object.keys(DATA)), active="All";
+  cats.forEach(function(c){
+    var b=el("button","chip",c); b.type="button"; b.setAttribute("aria-pressed",c==="All");
+    b.onclick=function(){active=c; Array.prototype.forEach.call($("chips").children,function(x){x.setAttribute("aria-pressed",x===b)}); render()};
+    $("chips").appendChild(b);
+  });
+  $("q").addEventListener("input",render);
+
+  function render(){
+    var q=$("q").value.trim().toLowerCase(), list=$("list"); list.textContent="";
+    var shown=items.filter(function(i){
+      return (active==="All"||i.cat===active) && (i.name+" "+i.spec).toLowerCase().indexOf(q)>-1;
+    });
+    $("count").textContent=shown.length+" phone"+(shown.length===1?"":"s");
+    if(!shown.length){list.appendChild(el("div","empty","No phone found. Try another name, or message us and we will look for it."));return}
+    shown.forEach(function(i){
+      var r=el("div","row"), left=el("div"), n=el("div","nm",i.name);
+      i.flags.forEach(function(f){n.appendChild(el("span","tg"+(f==="hot"?" hot":""),LABEL[f]||f))});
+      left.appendChild(n); if(i.spec) left.appendChild(el("div","sp",i.spec));
+      var side=el("div","side"); side.appendChild(el("div","pr","TZS "+i.price.toLocaleString("en-US")));
+      if(i.flags.indexOf("soon")<0){
+        var a=el("a","btn main","Ask"); a.href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("Hi, I'm interested in the "+i.name+" "+i.spec+" (TZS "+i.price.toLocaleString("en-US")+"). Is it available?");
+        side.appendChild(a);
+      }
+      r.appendChild(left); r.appendChild(side); list.appendChild(r);
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
